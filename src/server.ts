@@ -1,18 +1,22 @@
 import { createApp } from './app';
 import { env } from './config/env';
+import { logger } from './utils/logger';
 
 const app = createApp();
 
 const server = app.listen(env.PORT, () => {
-  console.log(
-    `[${env.APP_NAME}] 已启动：http://localhost:${env.PORT}/api/health (${env.NODE_ENV})`,
-  );
+  logger.info('server.started', {
+    app: env.APP_NAME,
+    url: `http://localhost:${env.PORT}/api/health`,
+    env: env.NODE_ENV,
+    logLevel: env.LOG_LEVEL,
+  });
 });
 
 function shutdown(signal: string) {
-  console.log(`收到 ${signal}，正在关闭服务...`);
+  logger.info('server.shutting_down', { signal });
   server.close(() => {
-    console.log('服务已关闭');
+    logger.info('server.stopped');
     process.exit(0);
   });
 }
